@@ -1,5 +1,6 @@
 # xrandrw
 
+[![CI](https://github.com/kleinpanic/xrandrw/actions/workflows/ci.yml/badge.svg)](https://github.com/kleinpanic/xrandrw/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/xrandrw.svg)](https://pypi.org/project/xrandrw/)
 [![Python versions](https://img.shields.io/pypi/pyversions/xrandrw.svg)](https://pypi.org/project/xrandrw/)
 [![License: MIT](https://img.shields.io/pypi/l/xrandrw.svg)](https://github.com/kleinpanic/xrandrw/blob/main/LICENSE)
