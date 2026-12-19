@@ -1,12 +1,12 @@
 name: Release
 
 # Publishing ANY GitHub Release builds the artifacts, attaches them to the release,
-# and publishes to PyPI via the PYPI_API_TOKEN repo secret. The trigger is
+# and publishes to PyPI (trusted publishing, see the pypi-publish job). The trigger is
 # `release: types: [published]` -- it is NOT restricted to v* tags, and the version
 # is derived from the release's tag name with a leading `v` stripped if present
-# (`${GITHUB_REF_NAME#v}`), so both `v0.2.0` and a bare `0.2.0` are accepted. Token auth
-# (not Trusted Publishing) keeps it self-contained. `--skip-existing` makes re-runs
-# idempotent so a re-published release never fails on an already-uploaded version.
+# (`${GITHUB_REF_NAME#v}`), so both `v0.2.0` and a bare `0.2.0` are accepted.
+# `skip-existing` makes re-runs idempotent so a re-published release never fails on
+# an already-uploaded version.
 on:
   release:
     types: [published]
@@ -71,17 +71,23 @@ jobs:
   pypi-publish:
     needs: build
     runs-on: ubuntu-latest
+    # Trusted publishing (OIDC): PyPI must list this repo + workflow (release.yml) +
+    # environment (pypi) as a trusted publisher for the xrandrw project. Until the
+    # PYPI_API_TOKEN secret is deleted, the action keeps using that token; once the
+    # secret is gone the password below is empty and the action switches to OIDC, so
+    # there is no window where releases cannot publish.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/xrandrw/
+    permissions:
+      id-token: write
     steps:
       - uses: actions/download-artifact@v5
         with:
           name: dist
           path: dist
-      - name: Publish to PyPI (token, in venv)
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
-        run: |
-          python -m venv .venv
-          . .venv/bin/activate
-          pip install twine
-          twine upload --skip-existing dist/*
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+          password: ${{ secrets.PYPI_API_TOKEN }}
