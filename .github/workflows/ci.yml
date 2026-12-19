@@ -15,9 +15,10 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       - name: Ruff (lint)
@@ -35,9 +36,10 @@ jobs:
     # few knowingly-accepted C901/PERF203 hits to [tool.ruff.lint.per-file-ignores]
     # in pyproject. The baseline `lint` job (ruff check .) above stays byte-unchanged.
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       - name: Ruff (expanded ruleset, all of src/xrandrw/)
@@ -54,11 +56,12 @@ jobs:
     # resolved in plan 14-03 by extracting the shared `_place_externals` helper
     # (behavior-preserving, golden-log-proven).
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       - name: Pylint (duplicate-code R0801)
@@ -70,9 +73,10 @@ jobs:
 
   deadcode:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       - name: Vulture (dead-code, config in pyproject [tool.vulture])
@@ -84,9 +88,10 @@ jobs:
 
   coverage:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       # TEST-03/TEST-07 gate + TEST-04 headless evidence. This runs the entire
@@ -125,11 +130,12 @@ jobs:
     # block). T-14-04/T-14-11: `permissions: contents: read`, no secrets, no
     # blocking modes.
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       - name: Install Xvfb + xrandr client tools
@@ -150,13 +156,14 @@ jobs:
   test:
     # ubuntu-latest is 26.04, which has no Python 3.9 build; 24.04 still does.
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.9", "3.11", "3.13"]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python-version }}
       - name: Test suite + build (in venv)
@@ -181,9 +188,10 @@ jobs:
     # The harness builds its own dwm from the vendored, checksum-pinned
     # dwm-ipc.diff (links libyajl -> libyajl-dev/libyajl2 below, M4).
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       - name: Install X (Xvfb+Xephyr) + xterm + dwm build deps (incl. libyajl-dev)
@@ -194,7 +202,7 @@ jobs:
             build-essential libx11-dev libxft-dev libxinerama-dev \
             libfontconfig1-dev libyajl-dev libyajl2
       - name: Cache the built harness dwm (keyed on diff + config.h)
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .dwm-build-cache
           key: dwm-ipc-${{ hashFiles('tests/functional/dwm/dwm-ipc.diff', 'tests/functional/dwm/config.h') }}
@@ -216,10 +224,11 @@ jobs:
     # documents the gap and never gates (the true unplug chain is proven only by
     # the live L3 HDMI verify, plan 14-05). continue-on-error keeps it advisory.
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       - name: Install real Xorg + dummy driver + dwm build deps
