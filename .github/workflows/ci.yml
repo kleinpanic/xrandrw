@@ -148,7 +148,8 @@ jobs:
           xvfb-run -a xrandrw --print
 
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04, which has no Python 3.9 build; 24.04 still does.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
